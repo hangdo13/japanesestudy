@@ -4,7 +4,7 @@ import { readFileSync, mkdtempSync, mkdirSync, cpSync, existsSync, writeFileSync
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { buildKanji, buildKana, toHiragana, main, romanize, romanizeSentence, buildKanaRules, readingKinds, buildKanaSounds, differsByLength, buildVocab, CHU_DE } from './build-content.mjs';
+import { buildKanji, buildKana, toHiragana, main, romanize, romanizeSentence, buildKanaRules, readingKinds, buildKanaSounds, differsByLength, buildVocab, CHU_DE, buildReadings, READING_GROUPS } from './build-content.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
@@ -150,6 +150,7 @@ describe('main', () => {
     cpSync(join(ROOT, 'content-vi/kana-quy-tac.json'), join(dir, 'content-vi/kana-quy-tac.json'));
     cpSync(join(ROOT, 'content-vi/kanji-extra.json'), join(dir, 'content-vi/kanji-extra.json'));
     cpSync(join(ROOT, 'content-vi/kana-phat-am.json'), join(dir, 'content-vi/kana-phat-am.json'));
+    cpSync(join(ROOT, 'content-vi/readings.json'), join(dir, 'content-vi/readings.json'));
     cpSync(join(ROOT, 'public'), join(dir, 'public'), { recursive: true });
     return dir;
   }
@@ -173,6 +174,18 @@ describe('main', () => {
     const sounds = JSON.parse(readFileSync(join(dir, 'content/kana-phat-am.json'), 'utf8'));
     expect(sounds.muc).toHaveLength(5);
     expect(sounds.capAm.length).toBeGreaterThanOrEqual(10);
+    const readings = JSON.parse(readFileSync(join(dir, 'content/readings.json'), 'utf8'));
+    expect(readings.nhom).toHaveLength(7);
+  });
+
+  it('cách đọc sai (ngoại lệ thiếu giải thích) thì trả mã 1 và không ghi readings.json', () => {
+    const dir = fixtureRoot();
+    cpSync(join(ROOT, 'content-vi/kanji.json'), join(dir, 'content-vi/kanji.json'));
+    const r = read('content-vi/readings.json');
+    delete r.nhom[0].muc[0].giaiThich;
+    writeFileSync(join(dir, 'content-vi/readings.json'), JSON.stringify(r));
+    expect(main(dir)).toBe(1);
+    expect(existsSync(join(dir, 'content/readings.json'))).toBe(false);
   });
 
   it('từ vựng sai thì trả mã 1 và không ghi vocab.json', () => {
@@ -438,5 +451,58 @@ describe('4 chữ thêm (Story 1.7)', () => {
   });
   it('SVG KanjiVG của 4 chữ có trong public/', () => {
     for (const g of ['多', '少', '耳', '魚']) expect(existsSync(join(ROOT, 'public/kanji/svg', `${g}.svg`))).toBe(true);
+  });
+});
+
+describe('buildReadings (Story 3.1)', () => {
+  const kanaItems = read('content-vi/kana.json').items;
+  const src = () => read('content-vi/readings.json');
+  const err = (mut) => {
+    const r = src();
+    mut(r);
+    return buildReadings(r, kanaItems).errors.join('\n');
+  };
+  const group = (r, id) => r.nhom.find((g) => g.id === id);
+  const item = (r, id, chu) => group(r, id).muc.find((m) => m.chu === chu);
+
+  it('dữ liệu thật: 7 nhóm, 118 mục, id cố định, không lỗi', () => {
+    const r = buildReadings(src(), kanaItems);
+    expect(r.errors).toEqual([]);
+    expect(r.nhom.map((g) => g.id)).toEqual(READING_GROUPS.map((g) => g.id));
+    expect(r.nhom.map((g) => g.muc.length)).toEqual([31, 12, 12, 13, 10, 10, 30]);
+    expect(r.nhom.reduce((n, g) => n + g.muc.length, 0)).toBe(118);
+    const day = group(r, 'day');
+    expect(day.muc[0]).toMatchObject({ id: 'day-01', chu: '一日', doc: 'ついたち', ngoaiLe: true, bienAm: false });
+    expect(day.muc[0].giaiThich).toBeTruthy();
+    expect(day.muc[10]).toMatchObject({ id: 'day-11', doc: 'じゅういちにち', ngoaiLe: false, giaiThich: null });
+    const counter = group(r, 'counter').muc.map((m) => m.id);
+    expect(counter.slice(0, 2)).toEqual(['counter-hon-01', 'counter-hon-02']);
+    expect(counter).toContain('counter-mai-10');
+    expect(counter).toContain('counter-ko-01');
+    expect(group(r, 'minute').muc.map((m) => m.id).slice(-3)).toEqual(['minute-15', 'minute-20', 'minute-30']);
+    expect(item(r, 'person', '七人')).toMatchObject({ doc: 'しちにん', docKhac: ['ななにん'] });
+    expect(item(r, 'minute', '一分')).toMatchObject({ doc: 'いっぷん', bienAm: true, ngoaiLe: false });
+    for (const g of r.nhom) for (const m of g.muc) expect(m.ngoaiLe && m.bienAm).toBe(false);
+    expect(buildReadings({ ...src(), reviewStatus: undefined }, kanaItems).reviewStatus).toBe('draft');
+  });
+
+  it('báo lỗi: thiếu số, id trùng, ngoại lệ thiếu giải thích, vừa ngoại lệ vừa biến âm, doc không phải kana', () => {
+    expect(err((r) => group(r, 'day').muc.splice(19, 1))).toMatch(/nhóm day: thiếu số 20/);
+    expect(err((r) => group(r, 'counter').muc.splice(12, 1))).toMatch(/nhóm counter \(枚\): thiếu số 3/);
+    expect(err((r) => group(r, 'month').muc.push({ ...group(r, 'month').muc[0] }))).toMatch(/id trùng month-01/);
+    expect(err((r) => delete group(r, 'day').muc[0].giaiThich)).toMatch(/ngoại lệ thiếu giaiThich/);
+    expect(err((r) => (group(r, 'day').muc[0].giaiThich = '  '))).toMatch(/ngoại lệ thiếu giaiThich/);
+    expect(err((r) => (group(r, 'minute').muc[0].ngoaiLe = true))).toMatch(/vừa ngoại lệ vừa biến âm/);
+    expect(err((r) => (group(r, 'day').muc[10].giaiThich = 'thừa'))).toMatch(/chỉ ngoại lệ mới có giaiThich/);
+    expect(err((r) => (group(r, 'day').muc[0].doc = '一日'))).toMatch(/phải chỉ gồm kana/);
+    expect(err((r) => (group(r, 'person').muc[6].docKhac = ['nana']))).toMatch(/phải chỉ gồm kana/);
+    expect(err((r) => (group(r, 'hour').muc[0].so = 13))).toMatch(/không thuộc nhóm hour/);
+    expect(err((r) => (group(r, 'counter').muc[0].chu = '一台'))).toMatch(/đơn vị "台"/);
+    expect(err((r) => (r.nhom = r.nhom.filter((g) => g.id !== 'thing')))).toMatch(/thiếu nhóm thing/);
+    expect(err((r) => r.nhom.push({ ...r.nhom[0], id: 'year' }))).toMatch(/nhóm lạ: year/);
+    expect(err((r) => delete group(r, 'minute').moTa)).toMatch(/minute: thiếu "moTa"/);
+    expect(err((r) => (group(r, 'month').muc[0].ngoaiLe = 'no'))).toMatch(/phải là true\/false/);
+    expect(err((r) => group(r, 'month').muc.push(null))).toMatch(/không phải object/);
+    expect(err((r) => (r.reviewStatus = 'ok'))).toMatch(/reviewStatus không hợp lệ/);
   });
 });

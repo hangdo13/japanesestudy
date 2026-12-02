@@ -458,6 +458,108 @@ export function buildKanaSounds(soundsVi, kanaItems) {
   return { muc: outMuc, capAm, reviewStatus: (soundsVi && soundsVi.reviewStatus) || 'draft', errors };
 }
 
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+/**
+ * 7 nhóm cách đọc bất quy tắc (Story 3.1) và dãy số mỗi nhóm phải có đủ.
+ * Nhóm trợ số từ gồm nhiều đơn vị: đơn vị lấy từ chữ cuối của `chu`, mỗi đơn vị đủ dãy số,
+ * id thêm tên đơn vị (counter-hon-01) để không trùng.
+ */
+export const READING_GROUPS = [
+  { id: 'day', so: range(1, 31) },
+  { id: 'month', so: range(1, 12) },
+  { id: 'hour', so: range(1, 12) },
+  { id: 'minute', so: [...range(1, 10), 15, 20, 30] },
+  { id: 'person', so: range(1, 10) },
+  { id: 'thing', so: range(1, 10) },
+  { id: 'counter', so: range(1, 10), donVi: { 本: 'hon', 枚: 'mai', 個: 'ko' } },
+];
+const nonEmpty = (s) => typeof s === 'string' && s.trim() !== '';
+
+/**
+ * Dựng content/readings.json: bảng cách đọc ngày, tháng, giờ, phút, đếm người, đồ vật, trợ số từ.
+ * Báo lỗi khi nhóm thiếu/thừa số, id trùng, ngoại lệ thiếu giải thích, mục vừa ngoại lệ vừa biến âm,
+ * hoặc cách đọc có chữ không nằm trong bảng kana.
+ */
+export function buildReadings(vi, kanaItems) {
+  const errors = [];
+  const map = new Map(kanaItems.map((k) => [k.id, k.romaji]));
+  const reviewStatus = (vi && vi.reviewStatus) || 'draft';
+  if (!REVIEW.has(reviewStatus)) errors.push(`readings: reviewStatus không hợp lệ "${reviewStatus}"`);
+  const raw = Array.isArray(vi && vi.nhom) ? vi.nhom : [];
+  const groups = raw.filter(isObj);
+  if (groups.length !== raw.length) errors.push('readings: có nhóm không phải object');
+  const known = new Set(READING_GROUPS.map((g) => g.id));
+  const groupIds = groups.map((g) => g.id);
+  for (const id of known) if (!groupIds.includes(id)) errors.push(`readings thiếu nhóm ${id}`);
+  for (const id of groupIds) if (!known.has(id)) errors.push(`readings có nhóm lạ: ${id}`);
+  if (new Set(groupIds).size !== groupIds.length) errors.push('readings có nhóm trùng id');
+  const ids = new Set();
+  const nhom = [];
+  for (const spec of READING_GROUPS) {
+    const g = groups.find((x) => x.id === spec.id);
+    if (!g) continue;
+    for (const f of ['ten', 'donVi', 'moTa']) if (!nonEmpty(g[f])) errors.push(`readings nhóm ${g.id}: thiếu "${f}"`);
+    const rawMuc = Array.isArray(g.muc) ? g.muc : [];
+    const units = spec.donVi ? Object.keys(spec.donVi) : [null];
+    const seen = new Map(units.map((u) => [u, new Set()]));
+    const muc = [];
+    for (const m of rawMuc) {
+      if (!isObj(m)) {
+        errors.push(`readings nhóm ${g.id}: có mục không phải object`);
+        continue;
+      }
+      const where = `readings ${g.id} ${m.chu ?? m.so}`;
+      if (!Number.isInteger(m.so) || !spec.so.includes(m.so)) {
+        errors.push(`${where}: số ${m.so} không thuộc nhóm ${g.id}`);
+        continue;
+      }
+      if (!nonEmpty(m.chu) || !nonEmpty(m.doc)) {
+        errors.push(`${where}: thiếu chu/doc`);
+        continue;
+      }
+      let unit = null;
+      if (spec.donVi) {
+        unit = [...m.chu].pop();
+        if (!spec.donVi[unit]) {
+          errors.push(`${where}: đơn vị "${unit}" không thuộc nhóm ${g.id}`);
+          continue;
+        }
+      }
+      const id = `${g.id}-${unit ? `${spec.donVi[unit]}-` : ''}${String(m.so).padStart(2, '0')}`;
+      if (ids.has(id)) errors.push(`readings: id trùng ${id}`);
+      ids.add(id);
+      seen.get(unit).add(m.so);
+      const docKhac = m.docKhac == null ? [] : m.docKhac;
+      if (!Array.isArray(docKhac) || !docKhac.every(nonEmpty)) errors.push(`${where}: docKhac phải là mảng chuỗi`);
+      for (const d of [m.doc, ...(Array.isArray(docKhac) ? docKhac.filter(nonEmpty) : [])])
+        if (romanize(d, map) == null) errors.push(`${where}: cách đọc "${d}" phải chỉ gồm kana`);
+      if (typeof m.ngoaiLe !== 'boolean' || typeof m.bienAm !== 'boolean') errors.push(`${where}: ngoaiLe/bienAm phải là true/false`);
+      if (m.ngoaiLe === true && m.bienAm === true) errors.push(`${where}: không được vừa ngoại lệ vừa biến âm`);
+      if (m.ngoaiLe === true && !nonEmpty(m.giaiThich)) errors.push(`${where}: ngoại lệ thiếu giaiThich`);
+      if (m.ngoaiLe !== true && nonEmpty(m.giaiThich)) errors.push(`${where}: chỉ ngoại lệ mới có giaiThich`);
+      muc.push({
+        id,
+        so: m.so,
+        chu: m.chu,
+        doc: m.doc,
+        docKhac: Array.isArray(docKhac) ? docKhac : [],
+        donVi: unit || g.donVi,
+        ngoaiLe: m.ngoaiLe === true,
+        bienAm: m.bienAm === true,
+        giaiThich: nonEmpty(m.giaiThich) ? m.giaiThich : null,
+        _u: units.indexOf(unit),
+      });
+    }
+    for (const [u, got] of seen) {
+      const missing = spec.so.filter((n) => !got.has(n));
+      if (missing.length) errors.push(`readings nhóm ${g.id}${u ? ` (${u})` : ''}: thiếu số ${missing.join(', ')}`);
+    }
+    muc.sort((a, b) => a._u - b._u || a.so - b.so);
+    nhom.push({ id: g.id, ten: g.ten, donVi: g.donVi, moTa: g.moTa, muc: muc.map(({ _u, ...rest }) => rest) });
+  }
+  return { nhom, reviewStatus, errors };
+}
+
 /** Thứ tự chủ đề theo lộ trình mục 5.1, rồi các nhóm bổ sung. Tên phải khớp `topic` trong n5_vocab.json. */
 export const CHU_DE = [
   'Chào hỏi, giao tiếp',
@@ -540,6 +642,7 @@ export function main(root = ROOT) {
       kanaVi: readJson('content-vi/kana.json'),
       rulesVi: readJson('content-vi/kana-quy-tac.json'),
       soundsVi: readJson('content-vi/kana-phat-am.json'),
+      readingsVi: readJson('content-vi/readings.json'),
     };
   } catch (err) {
     console.error(`build-content: không đọc được dữ liệu nguồn: ${err.message}`);
@@ -551,7 +654,8 @@ export function main(root = ROOT) {
   const rules = buildKanaRules(sources.rulesVi, sources.vocab, kana.items);
   const sounds = buildKanaSounds(sources.soundsVi, kana.items);
   const vocabOut = buildVocab(sources.vocab);
-  const errors = [...kanjiErrors, ...kana.errors, ...rules.errors, ...sounds.errors, ...vocabOut.errors];
+  const readings = buildReadings(sources.readingsVi, kana.items);
+  const errors = [...kanjiErrors, ...kana.errors, ...rules.errors, ...sounds.errors, ...vocabOut.errors, ...readings.errors];
   if (errors.length) {
     console.error(`build-content: ${errors.length} lỗi`);
     for (const e of errors) console.error(`  - ${e}`);
@@ -572,6 +676,9 @@ export function main(root = ROOT) {
     JSON.stringify({ version: 1, reviewStatus: sounds.reviewStatus, muc: sounds.muc, capAm: sounds.capAm }, null, 1) + '\n',
   );
   writeFileSync(join(root, 'content/vocab.json'), JSON.stringify({ version: 1, chuDe: vocabOut.chuDe, items: vocabOut.items }, null, 1) + '\n');
+  writeFileSync(join(root, 'content/readings.json'), JSON.stringify({ version: 1, reviewStatus: readings.reviewStatus, nhom: readings.nhom }, null, 1) + '\n');
+  const soMuc = readings.nhom.reduce((n, g) => n + g.muc.length, 0);
+  console.log(`build-content: content/readings.json (${readings.nhom.length} nhóm, ${soMuc} mục cách đọc)`);
   console.log(`build-content: content/vocab.json (${vocabOut.items.length} từ)`);
   console.log(`build-content: content/kana-phat-am.json (${sounds.capAm.length} cặp âm)`);
   console.log(`build-content: content/kana-quy-tac.json (${rules.tuLuyen.length} từ luyện đọc)`);

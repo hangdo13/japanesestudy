@@ -11,6 +11,7 @@ import { studyClock } from './core/study-clock.js';
 import * as home from './features/home/index.js';
 import * as kanji from './features/kanji/index.js';
 import * as kanaFeature from './features/kana/index.js';
+import * as cachDoc from './features/cach-doc/index.js';
 import * as hocNgay from './features/hoc-ngay/index.js';
 import * as onTap from './features/on-tap/index.js';
 import * as tuVung from './features/tu-vung/index.js';
@@ -98,6 +99,7 @@ export function start(root = document.getElementById('app')) {
       '': home,
       kanji,
       kana: kanaFeature,
+      'cach-doc': cachDoc,
       'hoc-ngay': hocNgay,
       'on-tap': onTap,
       'tu-vung': tuVung,

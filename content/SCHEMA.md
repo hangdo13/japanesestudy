@@ -84,6 +84,31 @@ Mọi file `content/*.json` đều do `scripts/build-content.mjs` sinh ra. **Kh�
 | `loai` | string | Loại từ |
 | `chuDe`, `chuDeThuTu` | string, number | Chủ đề và thứ tự chủ đề (1–21) |
 
+## `content/readings.json`
+
+```json
+{ "version": 1, "reviewStatus": "draft", "nhom": [Nhom, ...] }
+```
+
+Bảng cách đọc bất quy tắc (Story 3.1). Đúng 7 nhóm, theo thứ tự: `day` (ngày 1–31), `month` (tháng 1–12), `hour` (giờ 1–12), `minute` (phút 1–10, 15, 20, 30), `person` (đếm người 1–10), `thing` (đếm đồ vật つ 1–10), `counter` (trợ số từ 本/枚/個, mỗi đơn vị 1–10). Tổng 118 mục.
+
+- `Nhom`: `{ id, ten, donVi, moTa, muc: Muc[] }`. `moTa` là quy luật chung của nhóm, hiện ở đầu bảng (gồm quy luật biến âm っ/ぷ/ぼ).
+- `Muc`:
+
+| Trường | Kiểu | Ý nghĩa |
+| --- | --- | --- |
+| `id` | string | `<nhóm>-<số 2 chữ số>` (`day-01`, `minute-30`). Nhóm `counter` thêm tên đơn vị: `counter-hon-01`, `counter-mai-01`, `counter-ko-01`. **Cố định**: Story 3.2 dùng làm khoá thẻ `reading:<id>` |
+| `so` | number | Con số |
+| `chu` | string | Cách viết (一日, 四月, 一本) |
+| `doc` | string | Cách đọc chính, chỉ gồm kana (kiểm tra bằng bảng kana). Nút phát âm đọc chuỗi này |
+| `docKhac` | string[] | Cách đọc khác, cũng chỉ gồm kana (七人 → `["ななにん"]`). Có thể rỗng |
+| `donVi` | string | Đơn vị của mục (日, 分, 本…). Nhóm `counter` lấy từ chữ cuối của `chu` |
+| `ngoaiLe` | boolean | Mức 1: cách đọc phải thuộc lòng (ついたち, はつか, しがつ, よにん) |
+| `bienAm` | boolean | Mức 2: đổi âm theo quy luật っ/ぷ/ぼ (いっぷん, さんぼん). Không được vừa `ngoaiLe` vừa `bienAm` |
+| `giaiThich` | string \| null | Câu giải thích tiếng Việt. Bắt buộc khi `ngoaiLe`, còn lại là `null` |
+
+Build báo lỗi (mã thoát 1) khi: thiếu/thừa nhóm, nhóm thiếu số hoặc có số lạ, id trùng, ngoại lệ thiếu `giaiThich`, mục vừa ngoại lệ vừa biến âm, `doc`/`docKhac` có chữ ngoài bảng kana, `reviewStatus` không hợp lệ.
+
 ## Tiến độ trên máy (`progress`, khoá `kotoba:v1`)
 
 Ngoài `settings`, `kanji`, `srs`: `tuVung: { <id>: { gioiThieu: "YYYY-MM-DD" } }` là ngày từ được học lần đầu (tính hạn mức từ mới mỗi ngày). `settings.tuMoiMoiNgay` (5/10/15/20/30, mặc định 10), `settings.tuDocKhiLat` (mặc định bật).
@@ -97,5 +122,6 @@ Ngoài `settings`, `kanji`, `srs`: `tuVung: { <id>: { gioiThieu: "YYYY-MM-DD" } 
 - `public/kanji/svg/`, `public/kana/svg/`: SVG thứ tự nét của KanjiVG (CC BY-SA 3.0)
 - `content-vi/kana-phat-am.json`: giải thích phát âm và cặp âm (AI soạn)
 - `content-vi/kana-quy-tac.json`: quy tắc đọc và câu trợ từ (AI soạn)
+- `content-vi/readings.json`: bảng cách đọc bất quy tắc, `{ reviewStatus, nhom: [{ id, ten, donVi, moTa, muc: [{ so, chu, doc, docKhac?, ngoaiLe, bienAm, giaiThich? }] }] }` (AI soạn)
 - `content-vi/kana.json`: bảng kana, romaji, ghi chú, cặp dễ nhầm (AI soạn)
 - `public/audio/kanji/`: audio cách đọc (VOICEVOX:春日部つむぎ, do JLPTSuccess tạo)

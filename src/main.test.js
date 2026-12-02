@@ -11,6 +11,7 @@ const EXPECTED = {
   'hoc-ngay': null, // chuyển thẳng tới việc kế tiếp (xem test riêng bên dưới)
   'luyen-tap': 'Học theo lộ trình N5',
   kana: 'Bảng chữ cái',
+  'cach-doc': 'Cách đọc bất quy tắc',
   'on-tap': 'Chưa có thẻ kanji để ôn',
   'tu-vung': 'Từ vựng theo chủ đề',
   'cai-dat': 'Sao lưu tiến độ',
@@ -99,5 +100,17 @@ describe('start(): nối route với tính năng thật', () => {
     expect(document.querySelector('.app-main').textContent).toContain('Bảng chữ cái');
     expect(document.querySelector('[data-route="luyen-tap"]').getAttribute('aria-current')).toBe('page');
     expect(document.querySelector('.kt-topbar__title').textContent).toBe('Kana');
+  });
+
+  it('Luyện tập → Cách đọc bất quy tắc mở danh sách nhóm, rồi bảng nhóm ngày', async () => {
+    window.location.hash = toHash('luyen-tap');
+    await flush();
+    const link = [...document.querySelectorAll('.app-main a.kt-item')].find((a) => a.textContent.includes('Cách đọc bất quy tắc'));
+    expect(link.getAttribute('href')).toBe('#/cach-doc');
+    window.location.hash = toHash('cach-doc', 'day');
+    await flush();
+    expect(document.querySelector('.app-main').textContent).toContain('ついたち');
+    expect(document.querySelector('[data-route="luyen-tap"]').getAttribute('aria-current')).toBe('page');
+    expect(document.querySelector('.kt-topbar__title').textContent).toBe('Cách đọc');
   });
 });
