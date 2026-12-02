@@ -1,5 +1,5 @@
 import { it, expect, vi } from 'vitest';
-import { kanji, kanjiById, assetUrl } from './content.js';
+import { kanji, kanjiById, assetUrl, readingGroups, readingGroup, readingsReviewStatus } from './content.js';
 
 it('đọc kanji qua core/content', () => {
   expect(kanji()).toHaveLength(110);
@@ -26,4 +26,13 @@ it('assetUrl mặc định dùng BASE_URL của bản build (/japanesestudy/)', 
   const mod = await import('./content.js');
   expect(mod.assetUrl('kanji/svg/日.svg')).toBe('/japanesestudy/kanji/svg/%E6%97%A5.svg');
   vi.unstubAllEnvs();
+});
+
+it('đọc bảng cách đọc bất quy tắc qua core/content', () => {
+  expect(readingGroups().map((g) => g.id)).toEqual(['day', 'month', 'hour', 'minute', 'person', 'thing', 'counter']);
+  expect(readingGroup('day').muc).toHaveLength(31);
+  expect(readingGroup('day').muc[0]).toMatchObject({ id: 'day-01', doc: 'ついたち', ngoaiLe: true });
+  expect(readingGroup('abc')).toBeNull();
+  expect(Object.isFrozen(readingGroup('person').muc[6].docKhac)).toBe(true);
+  expect(['draft', 'approved']).toContain(readingsReviewStatus());
 });

@@ -2,7 +2,7 @@
 title: 'Story 3.1: Bảng cách đọc bất quy tắc'
 type: 'feature'
 created: '2026-12-02'
-status: 'in-progress'
+status: 'in-review'
 baseline_commit: '007a33a670ac2b7e5bb85d1814aae85405e1c29f'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -69,13 +69,13 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `content-vi/readings.json` -- soạn 7 nhóm, 118 mục -- nội dung theo AC
-- [ ] `scripts/build-content.mjs` + test -- `buildReadings`, ghi file -- AC build
-- [ ] `src/core/content.js` + test -- accessor
-- [ ] `src/core/router.js`, `src/main.js` -- route
-- [ ] `src/features/cach-doc/*` -- màn danh sách, màn bảng, EmptyState, phát âm + test các dòng của ma trận I/O
-- [ ] `src/features/luyen-tap/index.js` -- liên kết vào
-- [ ] `content/SCHEMA.md`, `NOTICES.md` nếu cần
+- [x] `content-vi/readings.json` -- soạn 7 nhóm, 118 mục -- nội dung theo AC
+- [x] `scripts/build-content.mjs` + test -- `buildReadings`, ghi file -- AC build
+- [x] `src/core/content.js` + test -- accessor
+- [x] `src/core/router.js`, `src/main.js` -- route
+- [x] `src/features/cach-doc/*` -- màn danh sách, màn bảng, EmptyState, phát âm + test các dòng của ma trận I/O
+- [x] `src/features/luyen-tap/index.js` -- liên kết vào
+- [x] `content/SCHEMA.md`, `NOTICES.md` nếu cần
 
 **Acceptance Criteria:**
 - Given màn đã xong, when đối chiếu `preview.html` của SkillTile, Chip, IconButton, then khớp thiết kế ở cả theme sáng và tối.
@@ -83,9 +83,37 @@ context:
 
 ## Implementation Notes
 
+- Nhóm trợ số từ: đơn vị lấy từ chữ cuối của `chu` (本→hon, 枚→mai, 個→ko, khai báo trong `READING_GROUPS`), nên nguồn không cần thêm trường. Màn bảng chia 3 bảng con theo đơn vị.
+- Đầu ra mỗi mục có thêm `donVi`; `docKhac` luôn là mảng; `giaiThich` là `null` khi không phải ngoại lệ.
+- Thêm accessor `readingsReviewStatus()` cho nhãn "chưa duyệt".
+- Nhóm `thing` (つ): みっつ/よっつ/むっつ/やっつ đánh `bienAm` (chèn っ), とお đánh `ngoaiLe` (không có つ). Nhóm phút và 本/枚/個 không có ngoại lệ, chỉ có biến âm. Hannah cần duyệt các lựa chọn này.
+- Chữ Nhật chen trong câu `moTa`/`giaiThich` được bọc span `kt-jp` + `lang="ja"`.
+- Kiểm tra kana bằng `romanize()` trên bảng kana (chấp nhận っ, ー, âm ghép).
+
 ## Spec Change Log
 
 ## Review Triage Log
+
+3 agent review: Blind Hunter (BH), Edge Case Hunter (ECH), Verification Gap (VG).
+
+| # | Phát hiện | Nguồn | Verdict | Quyết định |
+|---|---|---|---|---|
+| 1 | Thiếu dạng hỏi (なんにち, なんぼん…) | BH | low | reject: intent chỉ gồm 7 nhóm; dạng hỏi thuộc Story 3.3 |
+| 2 | Thiếu 半, phút trên 30, khoảng thời gian | BH | low | reject: thuộc Story 3.3 (thời gian đầy đủ) |
+| 3 | Thiếu trợ số từ 冊/杯/匹/階/歳… | BH | low | reject: thuộc Story 3.3 |
+| 4 | Cách đọc khác của 7 không đều: 七分 có しちふん, 七本/七枚/七個 không có しち | BH | low | patch: thêm しちほん, しちまい, しちこ vào docKhac |
+| 5 | Giải thích 一日 sai gốc từ ("trăng bắt đầu mọc"; đúng là 月立ち, tháng mới bắt đầu) | BH | low | patch nội dung |
+| 6 | "ようか có ô dài" sai từ | BH | false | "ô dài" là cách gọi trường âm đã dùng ở màn kana (ou = ô dài) |
+| 7 | moTa nhóm つ thiếu とお; moTa trợ số từ không nói よんほん khác よんぷん | BH | low | patch nội dung |
+| 8 | Build không kiểm `chu` khớp `so` | BH | low | reject: dữ liệu hiện đúng, thêm kiểm tra là thêm nhánh; khó gặp |
+| 9 | `giaiThich` ở mục không phải ngoại lệ vẫn được ghi ra, trái SCHEMA | BH, ECH, VG | low | patch: build báo lỗi + test |
+| 10 | Màn bảng không chú thích ý nghĩa chip | BH | false | chip là chữ tiếng Việt "Ngoại lệ"/"Biến âm", quy luật nhóm hiện ở đầu bảng |
+| 11 | `docKhac` không kiểm trùng | BH, ECH | low | reject: khó gặp, sửa là thêm kiểm tra |
+| 12 | aria-label trộn tiếng Việt và kana; danh sách thiếu tên | BH | low | reject: cùng cách làm các màn trước; ít gặp |
+| 13 | Test không gọi cleanup() | BH | low | reject: không làm test sai |
+| 14 | Lỗi phát rồi mất giọng rồi có lại giọng: dòng "chưa có giọng" không xoá | ECH | low | patch: có giọng lại thì hiện lại lỗi phát hoặc xoá |
+| 15 | JP_RUN thiếu dấu câu tiếng Nhật (。「」〜, chữ toàn khổ) | ECH | low | patch: mở rộng dải ký tự (sửa trực tiếp) |
+| 16 | Đường lỗi bất đồng bộ `onError` và xoá lỗi sau lần phát thành công chưa có test | VG | medium | patch: thêm test theo mẫu kana/sounds.test.js |
 
 ## Verification
 

@@ -5,6 +5,7 @@ import kanaData from '../../content/kana.json';
 import kanaRulesData from '../../content/kana-quy-tac.json';
 import kanaSoundsData from '../../content/kana-phat-am.json';
 import vocabData from '../../content/vocab.json';
+import readingsData from '../../content/readings.json';
 
 /** Đóng băng sâu để không tính năng nào sửa được dữ liệu dùng chung. */
 function deepFreeze(v) {
@@ -93,6 +94,24 @@ export function vocabById(id) {
 /** Tên các chủ đề từ vựng theo thứ tự lộ trình. */
 export function vocabTopics() {
   return chuDeList;
+}
+
+const readingGroupList = deepFreeze(readingsData.nhom || []);
+const readingGroupMap = new Map(readingGroupList.map((g) => [g.id, g]));
+
+/** Trạng thái duyệt của bảng cách đọc bất quy tắc (AI soạn). */
+export function readingsReviewStatus() {
+  return readingsData.reviewStatus || 'draft';
+}
+
+/** 7 nhóm cách đọc bất quy tắc (ngày, tháng, giờ, phút, người, đồ vật, trợ số từ), mỗi nhóm có `muc`. */
+export function readingGroups() {
+  return readingGroupList;
+}
+
+/** Một nhóm cách đọc theo id (`day`, `minute`…), hoặc null. */
+export function readingGroup(id) {
+  return readingGroupMap.get(id) ?? null;
 }
 
 /** Ghép đường dẫn file trong public/ với base của app (GitHub Pages chạy ở /japanesestudy/). */
