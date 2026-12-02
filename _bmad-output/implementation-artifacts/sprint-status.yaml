@@ -29,29 +29,29 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-18-2026 14:41
-last_updated: 11-18-2026 17:05
+last_updated: 12-02-2026 17:30
 project: japanesestudy
 project_key: NOKEY
 tracking_system: file-system
 story_location: _bmad-output/implementation-artifacts
 development_status:
-  epic-1: in-progress
+  epic-1: done
   1-1-dựng-app-kotoba-và-đưa-lên-github-pages: done
   1-2-gom-nội-dung-kanji-n5-với-phần-tiếng-việt-do-ai-soạn: done
   1-3-xem-danh-sách-và-trang-chi-tiết-kanji: done
   1-4-lưu-tiến-độ-và-sao-lưu-ra-file: done
   1-5-học-gói-kanji-mới-mỗi-ngày: done
   1-6-thêm-kotoba-vào-màn-hình-chính-iphone: done
-  1-7-thêm-4-kanji-多-少-耳-魚: review
+  1-7-thêm-4-kanji-多-少-耳-魚: done
   epic-1-retrospective: optional
 
-  epic-2: in-progress
-  2-1-ôn-kanji-theo-lịch-fsrs-3-chiều: review
-  2-2-ôn-718-từ-vựng-n5-có-phát-âm: review
-  2-3-ghi-lại-thời-gian-học-thực: review
-  2-4-trang-chủ-việc-hôm-nay: review
-  2-5-đếm-ngược-ngày-thi-và-nhắc-đăng-ký: review
-  2-6-học-từ-vựng-mới-theo-chủ-đề: review
+  epic-2: done
+  2-1-ôn-kanji-theo-lịch-fsrs-3-chiều: done
+  2-2-ôn-718-từ-vựng-n5-có-phát-âm: done
+  2-3-ghi-lại-thời-gian-học-thực: done
+  2-4-trang-chủ-việc-hôm-nay: done
+  2-5-đếm-ngược-ngày-thi-và-nhắc-đăng-ký: done
+  2-6-học-từ-vựng-mới-theo-chủ-đề: done
   epic-2-retrospective: optional
 
   epic-3: backlog
@@ -78,11 +78,11 @@ development_status:
   6-3-hiệu-ứng-cây-mọc-và-pyon-tưới-cây-sau-phiên-học: backlog
   epic-6-retrospective: optional
 
-  epic-7: in-progress
-  7-1-bảng-hiragana-và-katakana: review
-  7-2-luyện-nhận-diện-kana: review
-  7-3-quy-tắc-âm-ngắt-trường-âm-và-đọc-trợ-từ: review
-  7-4-luyện-phát-âm-đếm-phách-và-cặp-âm: review
+  epic-7: done
+  7-1-bảng-hiragana-và-katakana: done
+  7-2-luyện-nhận-diện-kana: done
+  7-3-quy-tắc-âm-ngắt-trường-âm-và-đọc-trợ-từ: done
+  7-4-luyện-phát-âm-đếm-phách-và-cặp-âm: done
   epic-7-retrospective: optional
 
   epic-8: backlog
