@@ -7,7 +7,7 @@
       "donVi": "日",
       "moTa": "Từ ngày 11 trở đi, phần lớn đọc theo quy tắc: số + にち (じゅういちにち, にじゅうごにち). Riêng ngày 1–10, 14, 20, 24 dùng cách đếm thuần Nhật (ふつか, みっか…) và ngày 19, 29 đọc 9 là く. Các ngày này phải thuộc lòng.",
       "muc": [
-        { "so": 1, "chu": "一日", "doc": "ついたち", "ngoaiLe": true, "bienAm": false, "giaiThich": "Ngày mùng 1 có tên riêng ついたち (gốc là \"trăng bắt đầu mọc\"), không đọc theo số. いちにち nghĩa là \"một ngày\" (khoảng thời gian), không phải ngày mùng 1." },
+        { "so": 1, "chu": "一日", "doc": "ついたち", "ngoaiLe": true, "bienAm": false, "giaiThich": "Ngày mùng 1 có tên riêng ついたち (gốc là 月立ち \"tháng mới bắt đầu\", lúc trăng non), không đọc theo số. いちにち nghĩa là \"một ngày\" (khoảng thời gian), không phải ngày mùng 1." },
         { "so": 2, "chu": "二日", "doc": "ふつか", "ngoaiLe": true, "bienAm": false, "giaiThich": "Dùng số thuần Nhật ふた (hai) rút gọn thành ふつ + か (ngày)." },
         { "so": 3, "chu": "三日", "doc": "みっか", "ngoaiLe": true, "bienAm": false, "giaiThich": "Số thuần Nhật み (ba) + っか. Giống みっつ (ba cái)." },
         { "so": 4, "chu": "四日", "doc": "よっか", "ngoaiLe": true, "bienAm": false, "giaiThich": "Số thuần Nhật よ (bốn) + っか. Không đọc よんにち hay しにち." },
@@ -123,7 +123,7 @@
       "id": "thing",
       "ten": "Đếm đồ vật (つ)",
       "donVi": "つ",
-      "moTa": "Đếm đồ vật chung dùng số thuần Nhật + つ: ひと, ふた, み, よ, いつ, む, なな, や, ここの. Với 3, 4, 6, 8 thì chèn っ trước つ (みっつ, よっつ, むっつ, やっつ). Cách đếm này chỉ dùng tới 10; từ 11 trở đi dùng số thường (じゅういち).",
+      "moTa": "Đếm đồ vật chung dùng số thuần Nhật + つ: ひと, ふた, み, よ, いつ, む, なな, や, ここの; riêng 10 là とお, không có つ. Với 3, 4, 6, 8 thì chèn っ trước つ (みっつ, よっつ, むっつ, やっつ). Cách đếm này chỉ dùng tới 10; từ 11 trở đi dùng số thường (じゅういち).",
       "muc": [
         { "so": 1, "chu": "一つ", "doc": "ひとつ", "ngoaiLe": false, "bienAm": false },
         { "so": 2, "chu": "二つ", "doc": "ふたつ", "ngoaiLe": false, "bienAm": false },
@@ -141,7 +141,7 @@
       "id": "counter",
       "ten": "Trợ số từ 本・枚・個",
       "donVi": "本・枚・個",
-      "moTa": "本 (vật dài: bút, chai, cây) đọc ほん, sau っ đổi thành ぽん (いっぽん, ろっぽん, はっぽん, じゅっぽん), sau さん đổi thành ぼん (さんぼん). 枚 (vật mỏng, phẳng: giấy, áo, vé) luôn đọc まい, không biến âm. 個 (vật nhỏ, tròn: táo, trứng) đọc こ, với 1, 6, 8, 10 thì số rút gọn thành いっ, ろっ, はっ, じゅっ (いっこ, ろっこ).",
+      "moTa": "本 (vật dài: bút, chai, cây) đọc ほん, sau っ đổi thành ぽん (いっぽん, ろっぽん, はっぽん, じゅっぽん), sau さん đổi thành ぼん (さんぼん). 枚 (vật mỏng, phẳng: giấy, áo, vé) luôn đọc まい, không biến âm. Số 4 + 本 vẫn giữ ほん (よんほん), khác với 分 đổi thành よんぷん. 個 (vật nhỏ, tròn: táo, trứng) đọc こ, với 1, 6, 8, 10 thì số rút gọn thành いっ, ろっ, はっ, じゅっ (いっこ, ろっこ).",
       "muc": [
         { "so": 1, "chu": "一本", "doc": "いっぽん", "ngoaiLe": false, "bienAm": true },
         { "so": 2, "chu": "二本", "doc": "にほん", "ngoaiLe": false, "bienAm": false },
@@ -149,7 +149,7 @@
         { "so": 4, "chu": "四本", "doc": "よんほん", "ngoaiLe": false, "bienAm": false },
         { "so": 5, "chu": "五本", "doc": "ごほん", "ngoaiLe": false, "bienAm": false },
         { "so": 6, "chu": "六本", "doc": "ろっぽん", "ngoaiLe": false, "bienAm": true },
-        { "so": 7, "chu": "七本", "doc": "ななほん", "ngoaiLe": false, "bienAm": false },
+        { "so": 7, "chu": "七本", "doc": "ななほん", "docKhac": ["しちほん"], "ngoaiLe": false, "bienAm": false },
         { "so": 8, "chu": "八本", "doc": "はっぽん", "docKhac": ["はちほん"], "ngoaiLe": false, "bienAm": true },
         { "so": 9, "chu": "九本", "doc": "きゅうほん", "ngoaiLe": false, "bienAm": false },
         { "so": 10, "chu": "十本", "doc": "じゅっぽん", "docKhac": ["じっぽん"], "ngoaiLe": false, "bienAm": true },
@@ -159,7 +159,7 @@
         { "so": 4, "chu": "四枚", "doc": "よんまい", "ngoaiLe": false, "bienAm": false },
         { "so": 5, "chu": "五枚", "doc": "ごまい", "ngoaiLe": false, "bienAm": false },
         { "so": 6, "chu": "六枚", "doc": "ろくまい", "ngoaiLe": false, "bienAm": false },
-        { "so": 7, "chu": "七枚", "doc": "ななまい", "ngoaiLe": false, "bienAm": false },
+        { "so": 7, "chu": "七枚", "doc": "ななまい", "docKhac": ["しちまい"], "ngoaiLe": false, "bienAm": false },
         { "so": 8, "chu": "八枚", "doc": "はちまい", "ngoaiLe": false, "bienAm": false },
         { "so": 9, "chu": "九枚", "doc": "きゅうまい", "ngoaiLe": false, "bienAm": false },
         { "so": 10, "chu": "十枚", "doc": "じゅうまい", "ngoaiLe": false, "bienAm": false },
@@ -169,7 +169,7 @@
         { "so": 4, "chu": "四個", "doc": "よんこ", "ngoaiLe": false, "bienAm": false },
         { "so": 5, "chu": "五個", "doc": "ごこ", "ngoaiLe": false, "bienAm": false },
         { "so": 6, "chu": "六個", "doc": "ろっこ", "ngoaiLe": false, "bienAm": true },
-        { "so": 7, "chu": "七個", "doc": "ななこ", "ngoaiLe": false, "bienAm": false },
+        { "so": 7, "chu": "七個", "doc": "ななこ", "docKhac": ["しちこ"], "ngoaiLe": false, "bienAm": false },
         { "so": 8, "chu": "八個", "doc": "はっこ", "docKhac": ["はちこ"], "ngoaiLe": false, "bienAm": true },
         { "so": 9, "chu": "九個", "doc": "きゅうこ", "ngoaiLe": false, "bienAm": false },
         { "so": 10, "chu": "十個", "doc": "じゅっこ", "docKhac": ["じっこ"], "ngoaiLe": false, "bienAm": true }

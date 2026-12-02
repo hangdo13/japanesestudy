@@ -21,7 +21,7 @@ function jp(tag, className, text) {
   n.lang = 'ja';
   return n;
 }
-const JP_RUN = /([\u3040-\u30ff\u3400-\u9fff\u3005\u30fb\u3001]+)/u;
+const JP_RUN = /([\u3000-\u303f\u3040-\u30ff\u3400-\u9fff\uff00-\uffef]+)/u;
 /** Câu tiếng Việt có chen chữ Nhật: mỗi đoạn chữ Nhật bọc trong span kt-jp lang="ja". */
 function mixed(tag, className, text) {
   const n = el(tag, className);
@@ -87,7 +87,7 @@ function renderGroup(g, deps) {
     const ok = can();
     for (const b of speakButtons) b.hidden = !ok;
     if (!ok) status.textContent = NO_VOICE;
-    else if (!failed) status.textContent = '';
+    else status.textContent = failed ? PLAY_FAILED : '';
   };
   const fail = () => {
     failed = true;

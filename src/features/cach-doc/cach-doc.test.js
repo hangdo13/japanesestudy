@@ -104,6 +104,34 @@ describe('#/cach-doc/<nhóm>: bảng', () => {
     expect(deps.activity).toHaveBeenCalled();
   });
 
+  it('lỗi phát âm báo muộn (onError) thì báo, bấm lại phát được thì xoá', () => {
+    let onError;
+    const { root } = setup('day', { speak: (t, o) => ((onError = o.onError), true) });
+    const status = root.querySelector('[role="status"]');
+    playBtn(root, 'day-01').click();
+    expect(status.textContent).toBe('');
+    onError({ error: 'synthesis-failed' });
+    expect(status.textContent).toContain('Không phát được');
+    playBtn(root, 'day-02').click();
+    expect(status.textContent).toBe('');
+  });
+
+  it('lỗi phát → mất giọng → có giọng lại: hiện lỗi phát, không hiện hướng dẫn tải giọng', () => {
+    let ready = true;
+    let notify;
+    const { root } = setup('day', { speak: () => false, canSpeak: () => ready, onVoicesChanged: (cb) => ((notify = cb), () => {}) });
+    const status = root.querySelector('[role="status"]');
+    playBtn(root, 'day-01').click();
+    expect(status.textContent).toContain('Không phát được');
+    ready = false;
+    notify();
+    expect(status.textContent).toContain('Trợ năng');
+    ready = true;
+    notify();
+    expect(status.textContent).toContain('Không phát được');
+    expect(status.textContent).not.toContain('Trợ năng');
+  });
+
   it('không có giọng: ẩn mọi nút phát + hướng dẫn tải giọng; giọng nạp muộn thì hiện lại', () => {
     let ready = false;
     let notify;

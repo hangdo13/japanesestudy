@@ -493,6 +493,7 @@ describe('buildReadings (Story 3.1)', () => {
     expect(err((r) => delete group(r, 'day').muc[0].giaiThich)).toMatch(/ngoại lệ thiếu giaiThich/);
     expect(err((r) => (group(r, 'day').muc[0].giaiThich = '  '))).toMatch(/ngoại lệ thiếu giaiThich/);
     expect(err((r) => (group(r, 'minute').muc[0].ngoaiLe = true))).toMatch(/vừa ngoại lệ vừa biến âm/);
+    expect(err((r) => (group(r, 'day').muc[10].giaiThich = 'thừa'))).toMatch(/chỉ ngoại lệ mới có giaiThich/);
     expect(err((r) => (group(r, 'day').muc[0].doc = '一日'))).toMatch(/phải chỉ gồm kana/);
     expect(err((r) => (group(r, 'person').muc[6].docKhac = ['nana']))).toMatch(/phải chỉ gồm kana/);
     expect(err((r) => (group(r, 'hour').muc[0].so = 13))).toMatch(/không thuộc nhóm hour/);

@@ -536,6 +536,7 @@ export function buildReadings(vi, kanaItems) {
       if (typeof m.ngoaiLe !== 'boolean' || typeof m.bienAm !== 'boolean') errors.push(`${where}: ngoaiLe/bienAm phải là true/false`);
       if (m.ngoaiLe === true && m.bienAm === true) errors.push(`${where}: không được vừa ngoại lệ vừa biến âm`);
       if (m.ngoaiLe === true && !nonEmpty(m.giaiThich)) errors.push(`${where}: ngoại lệ thiếu giaiThich`);
+      if (m.ngoaiLe !== true && nonEmpty(m.giaiThich)) errors.push(`${where}: chỉ ngoại lệ mới có giaiThich`);
       muc.push({
         id,
         so: m.so,

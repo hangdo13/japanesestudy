@@ -2,7 +2,7 @@
 title: 'Story 3.1: Bảng cách đọc bất quy tắc'
 type: 'feature'
 created: '2026-12-02'
-status: 'in-review'
+status: 'done'
 baseline_commit: '007a33a670ac2b7e5bb85d1814aae85405e1c29f'
 route: 'dispatch'
 review_loop_iteration: 0
